@@ -22,9 +22,9 @@
 
 #include <memory>
 
-#include <lzma.h>
 #include "riegeli/bytes/reader.h"
 #include "riegeli/bytes/writer.h"
+#include <lzma.h>
 #include "tensorstore/internal/compression/json_specified_compressor.h"
 
 namespace tensorstore {
