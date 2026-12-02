@@ -669,7 +669,11 @@ Result<absl::Cord> EncodeChunk(
   }
   if (metadata.compressor) {
     absl::Cord encoded;
-    riegeli::CordWriter<absl::Cord*> base_writer(&encoded);
+    // Allow up to 1 MiB blocks so large compressed chunks avoid small-block
+    // allocator contention and compressor output double-buffering.
+    riegeli::CordWriter<absl::Cord*> base_writer(
+        &encoded,
+        riegeli::CordWriterBase::Options().set_max_block_size(size_t{1} << 20));
     auto writer = metadata.compressor->GetWriter(
         base_writer, metadata.dtype.bytes_per_outer_element,
         static_cast<int64_t>(output.size()));

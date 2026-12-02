@@ -173,7 +173,11 @@ Result<ZarrCodecChain::PreparedState::Ptr> ZarrCodecChain::Prepare(
 Result<absl::Cord> ZarrCodecChain::PreparedState::EncodeArray(
     SharedArrayView<const void> decoded) const {
   absl::Cord cord;
-  riegeli::CordWriter writer{&cord};
+  // Allow up to 1 MiB blocks so large encoded chunks avoid small-block
+  // allocator contention and compressor output double-buffering.
+  riegeli::CordWriter writer(
+      &cord,
+      riegeli::CordWriterBase::Options().set_max_block_size(size_t{1} << 20));
   TENSORSTORE_RETURN_IF_ERROR(this->EncodeArray(std::move(decoded), writer));
   return cord;
 }
