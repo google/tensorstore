@@ -34,7 +34,6 @@ namespace {
 TEST(FileInfoTest, Basics) {
   ScopedTemporaryDirectory tempdir;
   std::string foo_txt = tempdir.path() + "/foo.txt";
-  std::string renamed_txt = tempdir.path() + "/renamed.txt";
 
   const auto now = absl::Now() - absl::Seconds(1);
 

@@ -202,7 +202,6 @@ TEST(DecodeArrayEndianTest, InvalidBool) {  //
 }
 
 TEST(DecodeArrayEndianTest, InvalidBoolNoCopy) {  //
-  std::string encoded;
   FlatCordBuilder builder(1000 * 2000);
   std::fill_n(builder.data(), builder.size(), 0);
   builder.data()[builder.size() - 1] = 2;

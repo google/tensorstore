@@ -45,7 +45,6 @@ void AddDefaultHeaders(HttpResponse& response) {
 void ApplyResponseToHandler(const HttpResponse& response,
                             HttpResponseHandler* handler) {
   handler->OnStatus(response.status_code);
-  std::string headers_str;
   for (const auto& kv : response.headers) {
     handler->OnResponseHeader(kv.first, kv.second);
   }
