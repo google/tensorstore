@@ -1,4 +1,6 @@
+load("@rules_python//python:py_binary.bzl", "py_binary")
 load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
 load(
     "//bazel:pybind11.bzl",
     "pybind11_cc_googletest_test",
@@ -6,7 +8,6 @@ load(
     "pybind11_py_extension",
 )
 load("//bazel:pytest.bzl", "tensorstore_pytest_test")
-load("//bazel:pytype.bzl", "pytype_strict_binary", "pytype_strict_library", "pytype_strict_test")
 load("//bazel:tensorstore.bzl", "tensorstore_cc_library")
 load("//docs:doctest.bzl", "doctest_test")
 
@@ -103,10 +104,9 @@ pybind11_cc_library(
     ],
 )
 
-pytype_strict_library(
+py_library(
     name = "core",
     srcs = ["__init__.py"],
-    pytype_srcs = PYI_FILES,
     visibility = ["//visibility:public"],
     deps = [
         ":_tensorstore_with_python_deps",
@@ -119,7 +119,7 @@ py_library(
     deps = [":core"],
 )
 
-pytype_strict_binary(
+py_binary(
     name = "shell",
     srcs = ["shell.py"],
     tags = ["manual"],
@@ -1327,7 +1327,7 @@ tensorstore_pytest_test(
     ],
 )
 
-pytype_strict_test(
+py_test(
     name = "generate_type_stubs",
     size = "small",
     srcs = ["generate_type_stubs.py"],
