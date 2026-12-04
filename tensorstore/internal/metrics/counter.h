@@ -129,7 +129,8 @@ template <>
 class ABSL_CACHELINE_ALIGNED CounterCell<double> : public CounterTag {
  public:
   using value_type = double;
-  constexpr CounterCell() : value_(0.0) {}
+
+  constexpr CounterCell() : value_() {}
 
   void IncrementBy(double value) {
     if (value <= 0) return;

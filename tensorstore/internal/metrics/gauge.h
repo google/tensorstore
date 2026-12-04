@@ -152,7 +152,7 @@ template <>
 class ABSL_CACHELINE_ALIGNED GaugeCell<double> : public GaugeTag {
  public:
   using value_type = double;
-  constexpr GaugeCell() : value_(0.0), max_(0.0) {}
+  constexpr GaugeCell() : value_(), max_() {}
 
   void IncrementBy(double value) {
     // C++ 20 will add std::atomic::fetch_add support for floating point types

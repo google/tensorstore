@@ -168,7 +168,7 @@ class ABSL_CACHELINE_ALIGNED HistogramCell : public Bucketer {
   using Bucketer::Max;
 
   constexpr HistogramCell()
-      : count_(0), mean_(0.0), sum_squared_deviation_(0.0), buckets_() {}
+      : count_(), mean_(), sum_squared_deviation_(), buckets_() {}
 
   void Observe(double value) {
     if (!std::isfinite(value)) return;  // Ignore INF, NaN.

@@ -829,6 +829,20 @@ TEST(MetricTest, DeterministicCollectionAndJsonOrder) {
               ::testing::ElementsAre("a", "b", "c", "d", "m", "x", "y", "z"));
 }
 
+TEST(MetricTest, ConstinitFloatingPointMetrics) {
+  static constinit Counter<double> counter;
+  static constinit Gauge<double> gauge;
+  static constinit MaxGauge<double> max_gauge;
+  static constinit Histogram<DefaultBucketer> histogram;
+
+  EXPECT_EQ(0.0, counter.Get());
+  EXPECT_EQ(0.0, gauge.Get());
+  EXPECT_EQ(0.0, gauge.GetMax());
+  EXPECT_EQ(0.0, max_gauge.Get());
+  EXPECT_EQ(0, histogram.GetCount());
+  EXPECT_EQ(0.0, histogram.GetMean());
+}
+
 }  // namespace
 
 #endif  // !defined(TENSORSTORE_METRICS_DISABLED)

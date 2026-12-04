@@ -103,7 +103,7 @@ class ABSL_CACHELINE_ALIGNED MaxCell {
   using value_type = T;
   static constexpr const char kTag[] = "max_gauge";
 
-  constexpr MaxCell() : max_(0) {}
+  constexpr MaxCell() : max_() {}
 
   void Set(value_type value) {
     value_type h = max_.load(std::memory_order_relaxed);
