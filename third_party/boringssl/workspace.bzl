@@ -27,10 +27,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "boringssl",
-        strip_prefix = "boringssl-0.20260616.0",
-        doc_version = "0.20260616.0",
-        urls = mirror_url("https://github.com/google/boringssl/archive/0.20260616.0.tar.gz"),  # 0.20260211.0
-        sha256 = "d1c599485fd1919d75ea2925af5fff81c1d5b21ab2f0d41fee1f788b1d917159",
+        strip_prefix = "boringssl-0.20261105.0",
+        doc_version = "0.20261105.0",
+        urls = mirror_url("https://github.com/google/boringssl/archive/0.20261105.0.tar.gz"),  # 0.20260211.0
+        sha256 = "2df2b287f3406a3d2f7f51dccb82cffbddf6cf981811e8edcfffe8fbf02c3ac4",
         system_build_file = Label("//third_party:boringssl/system.BUILD.bazel"),
         cmake_name = "OpenSSL",
         cmake_target_mapping = {
