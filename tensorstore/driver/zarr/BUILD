@@ -510,7 +510,7 @@ tensorstore_cc_test(
         "@nlohmann_json//:json",
         "@riegeli//riegeli/bytes:cord_reader",
         "@riegeli//riegeli/bytes:cord_writer",
-        "@riegeli//riegeli/bytes:write",
+        "@riegeli//riegeli/bytes:writer",
         "@riegeli//riegeli/zstd:zstd_reader",
     ],
 )

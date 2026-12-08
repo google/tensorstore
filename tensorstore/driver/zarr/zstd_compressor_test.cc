@@ -16,7 +16,6 @@
 #include <stdint.h>
 
 #include <optional>
-#include <utility>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -25,7 +24,7 @@
 #include <nlohmann/json_fwd.hpp>
 #include "riegeli/bytes/cord_reader.h"
 #include "riegeli/bytes/cord_writer.h"
-#include "riegeli/bytes/write.h"
+#include "riegeli/bytes/writer.h"
 #include "riegeli/zstd/zstd_reader.h"
 #include "tensorstore/driver/zarr/compressor.h"
 #include "tensorstore/util/status_testutil.h"
@@ -105,7 +104,10 @@ TEST(ZstdCompressorTest, PledgedSize) {
     absl::Cord encoded;
     riegeli::CordWriter<absl::Cord*> base_writer(&encoded);
     auto writer = compressor->GetWriter(base_writer, 1, -1);
-    TENSORSTORE_ASSERT_OK(riegeli::Write(input, std::move(writer)));
+    // Write directly to `writer` and call `Flush()` before `Close()` to emit
+    // the Zstd frame header while the final uncompressed size is still unknown.
+    ASSERT_TRUE(writer->Write(input) && writer->Flush() && writer->Close())
+        << writer->status();
     EXPECT_TRUE(base_writer.Close());
 
     riegeli::CordReader<> reader(&encoded);
@@ -122,7 +124,8 @@ TEST(ZstdCompressorTest, PledgedSize) {
     riegeli::CordWriter<absl::Cord*> base_writer(&encoded);
     auto writer = compressor->GetWriter(base_writer, 1,
                                         static_cast<int64_t>(input.size()));
-    TENSORSTORE_ASSERT_OK(riegeli::Write(input, std::move(writer)));
+    ASSERT_TRUE(writer->Write(input) && writer->Flush() && writer->Close())
+        << writer->status();
     EXPECT_TRUE(base_writer.Close());
 
     riegeli::CordReader<> reader(&encoded);
