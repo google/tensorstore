@@ -26,9 +26,11 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <thread>  // NOLINT
 #include <utility>
 #include <vector>
 
+#include "absl/base/no_destructor.h"
 #include "absl/base/optimization.h"
 #include "absl/container/btree_map.h"
 #include "absl/functional/function_ref.h"
@@ -36,6 +38,7 @@
 #include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
 #include "absl/synchronization/mutex.h"
+#include "absl/time/clock.h"
 #include "absl/time/time.h"
 #include "absl/types/compare.h"
 #include "absl/types/source_location.h"
@@ -44,6 +47,9 @@
 #include "tensorstore/internal/intrusive_ptr.h"
 #include "tensorstore/internal/metrics/counter.h"
 #include "tensorstore/internal/metrics/registration.h"
+#include "tensorstore/internal/retry.h"
+#include "tensorstore/internal/thread/schedule_at.h"
+#include "tensorstore/internal/thread/thread_pool.h"
 #include "tensorstore/kvstore/byte_range.h"
 #include "tensorstore/kvstore/driver.h"
 #include "tensorstore/kvstore/generation.h"
@@ -56,6 +62,7 @@
 #include "tensorstore/util/execution/execution.h"
 #include "tensorstore/util/execution/flow_sender_operation_state.h"
 #include "tensorstore/util/execution/future_sender.h"  // IWYU pragma: keep
+#include "tensorstore/util/executor.h"
 #include "tensorstore/util/future.h"
 #include "tensorstore/util/result.h"
 #include "tensorstore/util/status.h"
@@ -371,6 +378,12 @@ SinglePhaseMutation& GetCurrentSinglePhaseMutation(
   return *single_phase_mutation;
 }
 
+const Executor& RetryExecutor() {
+  static absl::NoDestructor<Executor> executor(internal::DetachedThreadPool(
+      std::max<size_t>(1, std::thread::hardware_concurrency())));
+  return *executor;
+}
+
 struct Controller {
   ReadModifyWriteEntry* entry_;
   internal::TransactionState::Node& GetTransactionNode() {
@@ -408,7 +421,19 @@ struct Controller {
       return;
     }
     kvstore_transaction_retries.Increment();
-    StartWriteback(*entry_, time);
+    constexpr absl::Duration kInitialRetryDelay = absl::Milliseconds(1);
+    constexpr absl::Duration kMaxRetryDelay = absl::Seconds(1);
+    int attempt = entry_->retry_count_;
+    if (entry_->retry_count_ < 30) {
+      ++entry_->retry_count_;
+    }
+    absl::Duration delay = internal::BackoffForAttempt(
+        attempt, kInitialRetryDelay, kMaxRetryDelay);
+    internal::ScheduleAt(
+        absl::Now() + delay,
+        WithExecutor(RetryExecutor(), [entry = entry_, time]() {
+          StartWriteback(*entry, time);
+        }));
   }
 };
 

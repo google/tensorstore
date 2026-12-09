@@ -31,6 +31,8 @@
 #include "absl/synchronization/mutex.h"
 #include "absl/time/clock.h"
 #include "absl/time/time.h"
+#include "tensorstore/internal/retry.h"
+#include "tensorstore/internal/thread/schedule_at.h"
 #include "tensorstore/kvstore/ocdbt/format/btree.h"
 #include "tensorstore/kvstore/ocdbt/format/btree_node_encoder.h"
 #include "tensorstore/kvstore/ocdbt/format/config.h"
@@ -343,11 +345,29 @@ void BtreeWriterCommitOperationBase::WriteNewManifest() {
                      if (!r->success) {
                        ABSL_CHECK_GE(r->time, staleness_bound_);
                        staleness_bound_ = r->time;
-                       Retry();
+                       ScheduleRetry();
                        return;
                      }
+                     retry_count_ = 0;
                      CommitSuccessful(r->time);
                    }));
+}
+
+void BtreeWriterCommitOperationBase::ScheduleRetry() {
+  constexpr absl::Duration kInitialRetryDelay = absl::Milliseconds(1);
+  constexpr absl::Duration kMaxRetryDelay = absl::Seconds(1);
+  int attempt = retry_count_;
+  if (retry_count_ < 30) {
+    ++retry_count_;
+  }
+  absl::Duration delay =
+      internal::BackoffForAttempt(attempt, kInitialRetryDelay, kMaxRetryDelay);
+  ABSL_LOG_IF(INFO, ocdbt_logging) << "Scheduling manifest retry after "
+                                   << delay << " (attempt=" << attempt << ")";
+  auto executor = io_handle_->executor;
+  internal::ScheduleAt(
+      absl::Now() + delay,
+      WithExecutor(std::move(executor), [this]() { Retry(); }));
 }
 
 }  // namespace internal_ocdbt

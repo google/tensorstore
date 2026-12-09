@@ -25,21 +25,22 @@ namespace tensorstore {
 namespace internal {
 
 absl::Duration BackoffForAttempt(int attempt, absl::Duration initial_delay,
-                                 absl::Duration max_delay,
-                                 absl::Duration jitter) {
+                                 absl::Duration max_delay) {
   assert(initial_delay > absl::ZeroDuration());
   assert(max_delay >= initial_delay);
   assert(attempt >= 0);
 
   int64_t multiple = int64_t{1} << (attempt > 62 ? 62 : attempt);
-  auto delay = initial_delay * multiple;
-  int64_t jitter_us = absl::ToInt64Microseconds(jitter);
-  if (jitter_us > 0) {
-    delay += absl::Microseconds(absl::Uniform(
-        absl::IntervalClosed, absl::InsecureBitGen{}, 0, jitter_us));
-  }
-  if (delay > max_delay) delay = max_delay;
-  return delay;
+  absl::Duration base = (initial_delay >= max_delay / multiple)
+                            ? max_delay
+                            : initial_delay * multiple;
+  int64_t base_us = absl::ToInt64Microseconds(base);
+  if (base_us <= 0) return base;
+  int64_t half_us = base_us / 2;
+  int64_t span_us = base_us - half_us;
+  return absl::Microseconds(half_us + absl::Uniform(absl::IntervalClosed,
+                                                    absl::InsecureBitGen{},
+                                                    int64_t{0}, span_us));
 }
 
 }  // namespace internal

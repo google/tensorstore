@@ -208,11 +208,10 @@ TEST_F(MockStoreTest, ReadErrorDueToRepeatableReadDuringWriteback) {
   mock_store->write_requests.pop()(memory_store);
   auto read_req = mock_store->read_requests.pop();
   read_req.promise.SetResult(absl::FailedPreconditionError("read error"));
-  EXPECT_TRUE(mock_store->read_requests.empty());
-  ASSERT_TRUE(transaction.future().ready());
   EXPECT_THAT(transaction.future().result(),
               StatusIs(absl::StatusCode::kFailedPrecondition,
                        HasSubstr("Error reading \"a\": read error")));
+  EXPECT_TRUE(mock_store->read_requests.empty());
 }
 
 TEST_F(MockStoreTest, WriteDuringRead) {
@@ -385,7 +384,6 @@ TEST_F(MockStoreTest, MultiPhaseSameKey) {
     EXPECT_EQ("xyzdef", write_req.value);
     write_req(memory_store);
   }
-  ASSERT_TRUE(transaction.future().ready());
   TENSORSTORE_EXPECT_OK(transaction.future());
   EXPECT_THAT(memory_store->Read("a").result(),
               MatchesKvsReadResult(absl::Cord("xyzdef")));
@@ -714,7 +712,6 @@ TEST_F(MockStoreTest, MultiPhaseValidateError) {
     EXPECT_EQ("a", read_req.key);
     read_req(memory_store);
   }
-  ASSERT_TRUE(transaction.future().ready());
   EXPECT_THAT(transaction.future().result(),
               StatusIs(absl::StatusCode::kAborted));
 }
@@ -764,7 +761,6 @@ TEST_F(MockStoreTest, MultiPhaseValidateErrorAfterReadValue) {
     EXPECT_EQ("a", read_req.key);
     read_req(memory_store);
   }
-  ASSERT_TRUE(transaction.future().ready());
   EXPECT_THAT(transaction.future().result(),
               StatusIs(absl::StatusCode::kAborted));
 }

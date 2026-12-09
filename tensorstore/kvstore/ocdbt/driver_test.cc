@@ -2047,4 +2047,95 @@ TEST(OcdbtTest, HttpBaseRejectsDotDotDataFilePath) {
   }
 }
 
+TEST(OcdbtTest, ManifestWriteConflictRetriesWithBackoff) {
+  auto context = Context(
+      Context::Spec::FromJson({{"data_copy_concurrency", {{"limit", 4}}}})
+          .value());
+  TENSORSTORE_ASSERT_OK_AND_ASSIGN(
+      auto memory_store, kvstore::Open("memory://", context).result());
+  TENSORSTORE_ASSERT_OK_AND_ASSIGN(
+      auto mock_resource,
+      context.GetResource<tensorstore::internal::MockKeyValueStoreResource>());
+  MockKeyValueStore* mock_manifest = mock_resource->get();
+  mock_manifest->supported_features =
+      SupportedFeatures::kSingleKeyAtomicReadModifyWrite |
+      SupportedFeatures::kAtomicWriteWithoutOverwrite;
+
+  TENSORSTORE_ASSERT_OK_AND_ASSIGN(
+      auto competing_store,
+      kvstore::Open(
+          {{"driver", "ocdbt"},
+           {"base", {{"driver", "memory"}, {"path", "base_dir/"}}},
+           {"manifest", {{"driver", "memory"}, {"path", "manifest_dir/"}}},
+           {"cache_pool", {{"total_bytes_limit", 0}}},
+           {"config", {{"manifest_kind", "single"}}}},
+          context)
+          .result());
+  TENSORSTORE_ASSERT_OK(
+      kvstore::Write(competing_store, "init", absl::Cord("v0")));
+
+  int remaining_conflicts = 0;
+  int write_attempts = 0;
+  int competing_key_id = 0;
+  mock_manifest->read_handler = [&](MockKeyValueStore::ReadRequest req) {
+    req(memory_store.driver);
+  };
+  mock_manifest->list_handler = [&](MockKeyValueStore::ListRequest req) {
+    req(memory_store.driver);
+  };
+  mock_manifest->write_handler = [&](MockKeyValueStore::WriteRequest req) {
+    ++write_attempts;
+    if (remaining_conflicts > 0) {
+      --remaining_conflicts;
+      // Advance the real manifest via a competing driver so `req` hits a
+      // genuine conditional write mismatch (`StorageGeneration::Unknown()`).
+      TENSORSTORE_CHECK_OK(kvstore::Write(
+          competing_store, absl::StrCat("other_", competing_key_id++),
+          absl::Cord("x")));
+    }
+    req(memory_store.driver);
+  };
+
+  TENSORSTORE_ASSERT_OK_AND_ASSIGN(
+      auto store,
+      kvstore::Open(
+          {{"driver", "ocdbt"},
+           {"base", {{"driver", "memory"}, {"path", "base_dir/"}}},
+           {"manifest",
+            {{"driver", "mock_key_value_store"}, {"path", "manifest_dir/"}}},
+           {"cache_pool", {{"total_bytes_limit", 0}}},
+           {"config", {{"manifest_kind", "single"}}}},
+          context)
+          .result());
+
+  constexpr int kNumConflicts = 5;
+
+  // Non-transactional BtreeWriter manifest CAS retries with backoff.
+  {
+    remaining_conflicts = kNumConflicts;
+    write_attempts = 0;
+    absl::Time start = absl::Now();
+    TENSORSTORE_ASSERT_OK(kvstore::Write(store, "k1", absl::Cord("v1")));
+    EXPECT_EQ(write_attempts, kNumConflicts + 1);
+    EXPECT_GE(absl::Now() - start, absl::Milliseconds(10));
+    EXPECT_THAT(kvstore::Read(store, "k1").result(),
+                ::testing::Optional(MatchesKvsReadResult(absl::Cord("v1"))));
+  }
+
+  // Transactional BtreeWriterTransactionNode manifest CAS retries with backoff.
+  {
+    remaining_conflicts = kNumConflicts;
+    write_attempts = 0;
+    absl::Time start = absl::Now();
+    tensorstore::Transaction txn(tensorstore::atomic_isolated);
+    TENSORSTORE_ASSERT_OK_AND_ASSIGN(auto txn_store, store | txn);
+    TENSORSTORE_ASSERT_OK(kvstore::Write(txn_store, "k2", absl::Cord("v2")));
+    TENSORSTORE_ASSERT_OK(txn.CommitAsync().result());
+    EXPECT_EQ(write_attempts, kNumConflicts + 1);
+    EXPECT_GE(absl::Now() - start, absl::Milliseconds(10));
+    EXPECT_THAT(kvstore::Read(store, "k2").result(),
+                ::testing::Optional(MatchesKvsReadResult(absl::Cord("v2"))));
+  }
+}
+
 }  // namespace

@@ -355,6 +355,7 @@ class BtreeWriterCommitOperationBase {
 
   FlushPromise flush_promise_;
   absl::Time staleness_bound_ = absl::InfinitePast();
+  int retry_count_ = 0;
 
   // Starts a commit attempt, beginning by reading the existing manifest as of
   // `staleness_bound_`.
@@ -528,6 +529,9 @@ class BtreeWriterCommitOperationBase {
 
   // Attempts to write the new manifest.
   void WriteNewManifest();
+
+  // Schedules `Retry()` after randomized exponential backoff.
+  void ScheduleRetry();
 };
 
 // Base class that implements the B+tree commit operation.

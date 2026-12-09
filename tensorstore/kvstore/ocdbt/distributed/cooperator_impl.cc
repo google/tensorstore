@@ -120,8 +120,7 @@ void NoLeaseError(grpc::ServerUnaryReactor* reactor) {
 absl::Duration ComputePeerRetryBackoff(int retry_count) {
   return internal::BackoffForAttempt(std::max(retry_count, 0),
                                      /*initial_delay=*/absl::Milliseconds(1),
-                                     /*max_delay=*/absl::Milliseconds(200),
-                                     /*jitter=*/absl::Milliseconds(1));
+                                     /*max_delay=*/absl::Milliseconds(200));
 }
 
 bool ShouldRevokeLeaseAndRetryAfterError(const absl::Status& status) {

@@ -20,18 +20,23 @@
 namespace tensorstore {
 namespace internal {
 
-/// BackoffForAttempt computes a backoff to use after a retry attempt.
+/// Computes an exponential backoff delay with equal jitter:
+///   `base = min(max_delay, initial_delay * 2^attempt)`
+///   `delay = Uniform[base / 2, base]`
+///
+/// Preserves proportional spread across all attempts, including when capped at
+/// `max_delay`.
+///
 /// Example:
 ///   for (int i = 0; i < max_retries; i++) {
 ///     if (function()) return absl::OkStatus();
-///     auto delay = BackoffForAttempt(i);
-///     thread::Sleep(*delay);
+///     auto delay = BackoffForAttempt(i, initial_delay, max_delay);
+///     ...
 ///   }
 absl::Duration BackoffForAttempt(
     int attempt,
     absl::Duration initial_delay,  // GCS recommends absl::Seconds(1)
-    absl::Duration max_delay,      // GCS recommends absl::Seconds(32)
-    absl::Duration jitter          // GCS recommends absl::Seconds(1)
+    absl::Duration max_delay       // GCS recommends absl::Seconds(32)
 );
 
 }  // namespace internal

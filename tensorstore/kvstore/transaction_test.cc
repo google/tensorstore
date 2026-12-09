@@ -14,6 +14,8 @@
 
 #include "tensorstore/transaction.h"
 
+#include <stddef.h>
+
 #include <utility>
 #include <vector>
 
@@ -21,9 +23,12 @@
 #include <gtest/gtest.h>
 #include "absl/status/status.h"
 #include "absl/strings/cord.h"
+#include "absl/synchronization/notification.h"
 #include "absl/time/clock.h"
+#include "absl/time/time.h"
 #include "tensorstore/internal/intrusive_ptr.h"
 #include "tensorstore/internal/testing/json_gtest.h"
+#include "tensorstore/internal/thread/schedule_at.h"
 #include "tensorstore/kvstore/byte_range.h"
 #include "tensorstore/kvstore/generation.h"
 #include "tensorstore/kvstore/key_range.h"
@@ -31,9 +36,11 @@
 #include "tensorstore/kvstore/memory/memory_key_value_store.h"
 #include "tensorstore/kvstore/mock_kvstore.h"
 #include "tensorstore/kvstore/operations.h"
+#include "tensorstore/kvstore/read_modify_write.h"
 #include "tensorstore/kvstore/read_result.h"
 #include "tensorstore/kvstore/test_matchers.h"
 #include "tensorstore/kvstore/test_util.h"
+#include "tensorstore/util/execution/execution.h"
 #include "tensorstore/util/status_testutil.h"
 
 namespace {
@@ -637,6 +644,72 @@ TEST(KvStoreTest, AtomicIsolatedDeleteEmptyKeyRange) {
 
   EXPECT_THAT(kvstore::Read(KvStore(memory_store), "b").result(),
               ::testing::Optional(MatchesKvsReadResult(absl::Cord("v"))));
+}
+
+TEST(KvStoreTest, RetryableWritebackGenerationMismatchUsesBackoff) {
+  struct RetryableWriteSource final : public kvstore::ReadModifyWriteSource {
+    int writeback_calls = 0;
+    void KvsSetTarget(kvstore::ReadModifyWriteTarget& target) override {}
+    void KvsInvalidateReadState() override {}
+    void KvsWriteback(WritebackOptions options,
+                      WritebackReceiver receiver) override {
+      ++writeback_calls;
+      if (writeback_calls > 1) {
+        // Verify retries are dispatched off the global `ScheduleAt` timer
+        // thread; waiting on a nested `ScheduleAt` callback would deadlock if
+        // `StartWriteback` ran inline on `TensorstoreScheduleAt`.
+        absl::Notification timer_fired;
+        tensorstore::internal::ScheduleAt(absl::Now(),
+                                          [&] { timer_fired.Notify(); });
+        timer_fired.WaitForNotification();
+      }
+      auto gen =
+          StorageGeneration::Dirty(StorageGeneration::FromString("gen"),
+                                   StorageGeneration::AllocateMutationId());
+      tensorstore::execution::set_value(
+          receiver, ReadResult::Value(absl::Cord("val"),
+                                      TimestampedStorageGeneration(
+                                          std::move(gen), absl::Now())));
+    }
+    void KvsWritebackSuccess(
+        TimestampedStorageGeneration new_stamp,
+        const StorageGeneration& orig_generation) override {}
+    void KvsWritebackError() override {}
+    void KvsRevoke() override {}
+  };
+
+  auto mock_driver = MockKeyValueStore::Make();
+  Transaction txn(tensorstore::isolated);
+  RetryableWriteSource source;
+  {
+    TENSORSTORE_ASSERT_OK_AND_ASSIGN(
+        auto open_txn,
+        tensorstore::internal::AcquireOpenTransactionPtrOrError(txn));
+    size_t phase = 0;
+    TENSORSTORE_ASSERT_OK(
+        mock_driver->ReadModifyWrite(open_txn, phase, "a", source));
+  }
+
+  constexpr int kNumMismatches = 5;
+  absl::Time start = absl::Now();
+  auto commit_future = txn.CommitAsync();
+  for (int i = 0; i < kNumMismatches; ++i) {
+    auto req = mock_driver->write_requests.pop();
+    EXPECT_EQ(req.key, "a");
+    req.promise.SetResult(TimestampedStorageGeneration(
+        StorageGeneration::Unknown(), absl::Now()));
+  }
+  {
+    auto req = mock_driver->write_requests.pop();
+    EXPECT_EQ(req.key, "a");
+    req.promise.SetResult(TimestampedStorageGeneration(
+        StorageGeneration::FromString("committed"), absl::Now()));
+  }
+  TENSORSTORE_EXPECT_OK(commit_future.result());
+  EXPECT_EQ(source.writeback_calls, kNumMismatches + 1);
+  // 5 consecutive equal-jitter exponential backoffs (1..16ms base) have a
+  // deterministic lower bound of 15.5ms.
+  EXPECT_GE(absl::Now() - start, absl::Milliseconds(10));
 }
 
 }  // namespace

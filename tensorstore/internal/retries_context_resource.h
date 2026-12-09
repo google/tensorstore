@@ -17,7 +17,6 @@
 
 #include <stdint.h>
 
-#include <algorithm>
 #include <optional>
 
 #include "absl/time/time.h"
@@ -51,9 +50,7 @@ struct RetriesResource : public ContextResourceTraits<Derived> {
     // https://cloud.google.com/storage/docs/retry-strategy#exponential-backoff
     std::optional<absl::Duration> BackoffForAttempt(int attempt) const {
       if (attempt >= max_retries) return std::nullopt;
-      return internal::BackoffForAttempt(
-          attempt, initial_delay, max_delay,
-          /*jitter=*/std::min(absl::Seconds(1), initial_delay));
+      return internal::BackoffForAttempt(attempt, initial_delay, max_delay);
     }
   };
 

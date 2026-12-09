@@ -303,6 +303,9 @@ class ReadModifyWriteEntry : public MutationEntry,
   // mutex.
   std::atomic<Flags> flags_ = 0;
 
+  /// Number of consecutive writeback retries due to generation mismatch.
+  uint16_t retry_count_ = 0;
+
   /// Indicates whether `ReadModifyWriteSource::Writeback` was called (and has
   /// completed) on `source_`.
   constexpr static Flags kWritebackProvided = 1;
