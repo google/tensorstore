@@ -32,6 +32,13 @@ def repo():
         urls = mirror_url("https://github.com/abseil/abseil-cpp/archive/dc72c9b1d01d7a53cb913001e468ac72f00bee92.tar.gz"),  # master(2026-11-16)
         sha256 = "31dd85e4fce2a4f025df91d13bf9a0431576106141225855c9025e1094b0171b",
         strip_prefix = "abseil-cpp-dc72c9b1d01d7a53cb913001e468ac72f00bee92",
+        patches = [
+            # Use Abseil's lightweight (file, line) SourceLocation polyfill
+            # instead of C++20 std::source_location to avoid embedding full
+            # function signatures into .rodata/.rdata, saving ~24-31 MiB.
+            Label("//third_party:abseil_cpp/patches/disable_std_source_location.diff"),
+        ],
+        patch_args = ["-p1"],
         repo_mapping = {
             "@com_google_googletest": "@googletest",
         },
