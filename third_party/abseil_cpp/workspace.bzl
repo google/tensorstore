@@ -27,11 +27,11 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "abseil-cpp",
-        doc_version = "20261116-dc72c9b",
+        doc_version = "20261209-c12c990",
         doc_homepage = "https://abseil.io/",
-        urls = mirror_url("https://github.com/abseil/abseil-cpp/archive/dc72c9b1d01d7a53cb913001e468ac72f00bee92.tar.gz"),  # master(2026-11-16)
-        sha256 = "31dd85e4fce2a4f025df91d13bf9a0431576106141225855c9025e1094b0171b",
-        strip_prefix = "abseil-cpp-dc72c9b1d01d7a53cb913001e468ac72f00bee92",
+        urls = mirror_url("https://github.com/abseil/abseil-cpp/archive/c12c99034002e6041dd282dc83049f75eba72209.tar.gz"),  # master(2026-12-09)
+        sha256 = "5fb6181cc71bb16cfd4a79b5596e10fc60835a6e1f7fe90c6ea2fcc2f9f28014",
+        strip_prefix = "abseil-cpp-c12c99034002e6041dd282dc83049f75eba72209",
         patches = [
             # Use Abseil's lightweight (file, line) SourceLocation polyfill
             # instead of C++20 std::source_location to avoid embedding full

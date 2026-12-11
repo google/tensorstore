@@ -25,13 +25,13 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "google_benchmark",
-        urls = mirror_url("https://github.com/google/benchmark/archive/v1.9.5.zip"),
-        sha256 = "68c9c65cee4864db42c3af9ff5b5cfa32ce1b01d9653136c5f4ff96e18a9b8f2",
-        strip_prefix = "benchmark-1.9.5",
+        urls = mirror_url("https://github.com/google/benchmark/archive/v1.10.0.zip"),
+        sha256 = "9e0724363f7730333b9b75999443e5d15127a7eb7ff7071a1c32fc119da6b08e",
+        strip_prefix = "benchmark-1.10.0",
         patches = [
             Label("//third_party:google_benchmark/patches/fix_mingw.diff"),
         ],
-        doc_version = "1.9.0",
+        doc_version = "1.10.0",
         patch_args = ["-p1"],
         cmake_name = "benchmark",
         bazel_to_cmake = {

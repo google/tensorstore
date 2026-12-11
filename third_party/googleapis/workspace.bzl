@@ -25,10 +25,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "googleapis",
-        strip_prefix = "googleapis-4679f0c8e33ba14d27612bd607649e1f867a881c",
-        doc_version = "20260620-4679f0c",
-        urls = mirror_url("https://github.com/googleapis/googleapis/archive/4679f0c8e33ba14d27612bd607649e1f867a881c.tar.gz"),  # master(2026-06-20)
-        sha256 = "35131934f78f0eb4499feb17845ca0c060d3cfc506e0d1d626fbb1bce4d70e23",
+        strip_prefix = "googleapis-26503b5f0256dcd86848ca080c948367d7b5c217",
+        doc_version = "20261209-26503b5",
+        urls = mirror_url("https://github.com/googleapis/googleapis/archive/26503b5f0256dcd86848ca080c948367d7b5c217.tar.gz"),  # master(2026-12-09)
+        sha256 = "32d8fb2219f3053402fab6872033e0dc512477d84d95b5a8d4c99cbd1b11f845",
         repo_mapping = {
             "@com_google_googleapis_imports": "@local_googleapis_imports",
             "@com_google_protobuf_upb": "@com_google_protobuf",

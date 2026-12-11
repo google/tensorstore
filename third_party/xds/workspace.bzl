@@ -58,6 +58,7 @@ def repo():
 
 _PACKAGES = [
     "//udpa/annotations",
+    "//xds/annotations/v3",
     "//xds/data/orca/v3",
     "//xds/service/orca/v3",
     "//xds/type/v3",

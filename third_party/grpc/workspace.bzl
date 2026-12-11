@@ -25,9 +25,9 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "grpc",
-        sha256 = "48ae0d05f87206112d9e9144a923191ee1e482141a70686ec58dc86d0b40fddc",
-        strip_prefix = "grpc-1.81.1",
-        urls = mirror_url("https://github.com/grpc/grpc/archive/v1.81.1.tar.gz"),
+        sha256 = "03d350c8823a82a01612032a564a98d98bf20755d66dbc23107a853c5517cf32",
+        strip_prefix = "grpc-1.86.0",
+        urls = mirror_url("https://github.com/grpc/grpc/archive/v1.86.0.tar.gz"),
         patches = [
             # Fixes, including https://github.com/grpc/grpc/issues/34482
             Label("//third_party:grpc/patches/update_build_system.diff"),

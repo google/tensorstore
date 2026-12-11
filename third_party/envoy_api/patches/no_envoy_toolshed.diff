@@ -1,0 +1,25 @@
+--- a/bazel/api_build_system.bzl
++++ b/bazel/api_build_system.bzl
+@@ -11,10 +11,9 @@
+     "EXTERNAL_PROTO_CC_BAZEL_DEP_MAP",
+     "EXTERNAL_PROTO_GO_BAZEL_DEP_MAP",
+ )
+-load(
+-    "//bazel/cc_proto_descriptor_library:builddefs.bzl",
+-    "cc_proto_descriptor_library",
+-)
++
++def cc_proto_descriptor_library(**kwargs):
++    pass
+ 
+ EnvoyProtoDepsInfo = provider(fields = ["deps"])
+ 
+@@ -103,8 +102,6 @@
+             "@googleapis//google/rpc:status_cc_proto",
+         ],
+         deps = [relative_name],
+-        protobuf = "@protobuf//:protobuf",
+-        re2 = "@re2",
+         visibility = ["//visibility:public"],
+     )
+ 

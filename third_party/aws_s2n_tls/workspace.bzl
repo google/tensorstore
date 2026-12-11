@@ -25,10 +25,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "aws_s2n_tls",
-        sha256 = "d2fbf45c0e039bdb6f253a392fc8bbdd258bfe0bd586f3516a2c97bb138b8e17",
-        doc_version = "1.7.4",
-        strip_prefix = "s2n-tls-1.7.4",
-        urls = mirror_url("https://github.com/aws/s2n-tls/archive/v1.7.4.tar.gz"),
+        sha256 = "8d93bfed9299d912b9b3720336782d60ec0f96949f9664bc4da527756f740bb3",
+        doc_version = "1.7.15",
+        strip_prefix = "s2n-tls-1.7.15",
+        urls = mirror_url("https://github.com/aws/s2n-tls/archive/v1.7.15.tar.gz"),
         build_file = Label("//third_party:aws_s2n_tls/aws_s2n_tls.BUILD.bazel"),
         cmake_name = "s2n_tls",
         cmake_target_mapping = {

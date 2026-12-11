@@ -25,13 +25,13 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "lz4",
-        strip_prefix = "lz4-1.10.0",
-        urls = mirror_url("https://github.com/lz4/lz4/archive/v1.10.0.zip"),
-        sha256 = "3224b4c80f351f194984526ef396f6079bd6332dd9825c72ac0d7a37b3cdc565",
+        strip_prefix = "lz4-1.11.1",
+        urls = mirror_url("https://github.com/lz4/lz4/archive/v1.11.1.zip"),
+        sha256 = "820025b0c391d43a318ab49de67a5bceed017509ee6c8b91dfd1c9eb7fa814ad",
         build_file = Label("//third_party:lz4/lz4.BUILD.bazel"),
         system_build_file = Label("//third_party:lz4/system.BUILD.bazel"),
         doc_homepage = "https://github.com/lz4/lz4",
-        doc_version = "1.10.0",
+        doc_version = "1.11.1",
         cmake_name = "LZ4",
         cmake_target_mapping = {
             "//:lz4": "LZ4::LZ4",

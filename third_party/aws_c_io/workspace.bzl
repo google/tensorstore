@@ -25,10 +25,11 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "aws_c_io",
-        sha256 = "42caef5ef624ca8f5046d4e9f21c8dcaf1c4d7d0b2d46d965357b13079f2d2d3",
-        doc_version = "0.27.2",
-        strip_prefix = "aws-c-io-0.27.2",
-        urls = mirror_url("https://github.com/awslabs/aws-c-io/archive/v0.27.2.tar.gz"),
+        sha256 = "61940296eab29fdfc2b3d8c8c53f78ae7fed238cc7182588964427b62adfe22f",
+        doc_version = "1.1.4",
+        strip_prefix = "aws-c-io-1.1.4",
+        urls = mirror_url("https://github.com/awslabs/aws-c-io/archive/v1.1.4.tar.gz"),
+        remove_paths = ["VERSION"],
         build_file = Label("//third_party:aws_c_io/aws_c_io.BUILD.bazel"),
         cmake_name = "aws_c_io",
         cmake_target_mapping = {

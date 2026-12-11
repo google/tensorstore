@@ -25,10 +25,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "snappy",
-        doc_version = "1.2.2-20260612-27ab5f7",
-        urls = mirror_url("https://github.com/google/snappy/archive/27ab5f7f518430a021239bc26a5b2fd64affbc7b.tar.gz"),  # main(2026-06-12)
-        sha256 = "d0ce758440920c0e636579da02092296a64aed5a8296e1175fdf1783a8440082",
-        strip_prefix = "snappy-27ab5f7f518430a021239bc26a5b2fd64affbc7b",
+        doc_version = "1.2.2-20261209-9466064",
+        urls = mirror_url("https://github.com/google/snappy/archive/946606459314e55d029c85f9a8c46f8809467f0f.tar.gz"),  # main(2026-12-09)
+        sha256 = "78767c8f8d9ac0eb26a7ab04ed33ed9b33b9de7f80434bc66d4792fb55c83cb8",
+        strip_prefix = "snappy-946606459314e55d029c85f9a8c46f8809467f0f",
         build_file = Label("//third_party:snappy/snappy.BUILD.bazel"),
         system_build_file = Label("//third_party:snappy/system.BUILD.bazel"),
         cmake_name = "Snappy",

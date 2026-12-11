@@ -27,10 +27,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "googletest",
-        doc_version = "20260620-0b1e895",
-        urls = mirror_url("https://github.com/google/googletest/archive/0b1e895ba4226c2fda5ee0178c9b5b1195a741aa.zip"),  # main(2026-06-20)
-        sha256 = "3fcc9a790e7253b240cdabb82eedcf2058159cdbdb151c62591a07a99d2a4709",
-        strip_prefix = "googletest-0b1e895ba4226c2fda5ee0178c9b5b1195a741aa",
+        doc_version = "20261209-fe2dedd",
+        urls = mirror_url("https://github.com/google/googletest/archive/fe2dedddad3dc24e144ad83f39dcc9f393136be0.zip"),  # main(2026-12-09)
+        sha256 = "e1604f62630850cce7d2690e871fba1fb785c7ca6228c2700be00d80a5fe268c",
+        strip_prefix = "googletest-fe2dedddad3dc24e144ad83f39dcc9f393136be0",
         cmake_name = "GTest",
         bazel_to_cmake = {
             "include": [""],

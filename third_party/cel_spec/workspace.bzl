@@ -27,9 +27,9 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "cel-spec",
-        sha256 = "3a5af02376ff33f4538eedc45dec1533ca87ade8f568a908679c0041d29c3bf8",
-        strip_prefix = "cel-spec-0.25.2",
-        urls = mirror_url("https://github.com/google/cel-spec/archive/v0.25.2.zip"),
+        sha256 = "7be53a716c4de0b1eb0e40875eab7444150e5c8959ab77f5dd618218e9427eb8",
+        strip_prefix = "cel-spec-0.26.0",
+        urls = mirror_url("https://github.com/google/cel-spec/archive/v0.26.0.zip"),
         repo_mapping = {
             "@com_google_googleapis": "@googleapis",
         },

@@ -25,9 +25,9 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "aws_checksums",
-        sha256 = "cb6509f75e42ee25c372a6d379e8582ce5179e5335183842e808f7d8abb0c314",
-        strip_prefix = "aws-checksums-0.2.10",
-        urls = mirror_url("https://github.com/awslabs/aws-checksums/archive/v0.2.10.tar.gz"),
+        sha256 = "b24d4896e8406ddff8080037936c86d539929369918265694bedcb887cbe602b",
+        strip_prefix = "aws-checksums-1.0.1",
+        urls = mirror_url("https://github.com/awslabs/aws-checksums/archive/v1.0.1.tar.gz"),
         build_file = Label("//third_party:aws_checksums/aws_checksums.BUILD.bazel"),
         cmake_name = "aws_checksums",
         cmake_target_mapping = {

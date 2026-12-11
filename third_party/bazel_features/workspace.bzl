@@ -25,7 +25,7 @@ def repo():
     maybe(
         http_archive,
         name = "bazel_features",
-        sha256 = "add57e2e086463075805e153c37e03bb74c4737773fc5879336733af08e6f086",
-        strip_prefix = "bazel_features-1.49.0",
-        urls = mirror_url("https://github.com/bazel-contrib/bazel_features/archive/v1.49.0.tar.gz"),
+        sha256 = "6791dbf85c0a8edf5be06d74bdf5161470dc91a802f4734cbf84d7d335cb3d9e",
+        strip_prefix = "bazel_features-1.57.0",
+        urls = mirror_url("https://github.com/bazel-contrib/bazel_features/archive/v1.57.0.tar.gz"),
     )

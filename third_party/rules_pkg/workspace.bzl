@@ -25,7 +25,7 @@ def repo():
     maybe(
         http_archive,
         name = "rules_pkg",
-        strip_prefix = "rules_pkg-1.3",
-        urls = mirror_url("https://github.com/bazelbuild/rules_pkg/archive/1.3.tar.gz"),
-        sha256 = "30ab19209d73529cff2924d664e59b20f7a88039f36a289a9e99126a3ff5f8ff",
+        strip_prefix = "rules_pkg-1.4.0",
+        urls = mirror_url("https://github.com/bazelbuild/rules_pkg/archive/1.4.0.tar.gz"),
+        sha256 = "98f28fbe6bab0af48201e7f5ea3f584858a105b0d9f7f74b2c7cb19297d9cd07",
     )

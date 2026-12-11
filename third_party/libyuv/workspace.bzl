@@ -27,9 +27,9 @@ def repo():
         name = "libyuv",
         doc_name = "libyuv",
         doc_homepage = "https://chromium.googlesource.com/libyuv/libyuv/",
-        urls = mirror_url("https://chromium.googlesource.com/libyuv/libyuv/+archive/d23308a2a7442be8e559b1b471862fd7588d6a57.tar.gz"),  # main(2026-06-12)
+        urls = mirror_url("https://chromium.googlesource.com/libyuv/libyuv/+archive/71532fdadc99176c54241cc23b54e47d9371104c.tar.gz"),  # main(2026-12-09)
         # googlesource does not cache archive files; the sha256 is only valid for the mirror.
-        sha256 = "0a0d4ae51a9a767129400a0ea7da16aaf4de7bfe6704773169f79a88556b8c1e",
+        sha256 = "06c80bd05f3465e82a55caa24679015526c348a837ab6bc2b75cd7ff4ebb0acd",
         build_file = Label("//third_party:libyuv/libyuv.BUILD.bazel"),
         cmake_name = "libyuv",
         cmake_target_mapping = {

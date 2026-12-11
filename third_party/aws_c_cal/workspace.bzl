@@ -25,10 +25,11 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "aws_c_cal",
-        sha256 = "0e96e0067fa921768e07b5b4ebad82011ccf474903e9286419ef428d68f317ea",
-        doc_version = "0.9.14",
-        strip_prefix = "aws-c-cal-0.9.14",
-        urls = mirror_url("https://github.com/awslabs/aws-c-cal/archive/v0.9.14.tar.gz"),
+        sha256 = "9c6d424d206dd7822aa44fa39ce31575dcbaa83133620abdac8e56e4cea9667c",
+        doc_version = "1.0.0",
+        strip_prefix = "aws-c-cal-1.0.0",
+        urls = mirror_url("https://github.com/awslabs/aws-c-cal/archive/v1.0.0.tar.gz"),
+        remove_paths = ["VERSION"],
         build_file = Label("//third_party:aws_c_cal/aws_c_cal.BUILD.bazel"),
         cmake_name = "aws_c_cal",
         cmake_target_mapping = {

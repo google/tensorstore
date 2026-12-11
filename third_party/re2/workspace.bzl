@@ -27,10 +27,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "re2",
-        strip_prefix = "re2-2025-11-05",
-        urls = mirror_url("https://github.com/google/re2/releases/download/2025-11-05/re2-2025-11-05.tar.gz"),
-        sha256 = "87f6029d2f6de8aa023654240a03ada90e876ce9a4676e258dd01ea4c26ffd67",
-        doc_version = "2025-11-05",
+        strip_prefix = "re2-2026-12-08",
+        urls = mirror_url("https://github.com/google/re2/archive/2026-12-08.tar.gz"),
+        sha256 = "d1f900f69d85bf46f5c3245b447d19f1830cc0d965bc8a5554545489d5244e0e",
+        doc_version = "2026-12-08",
         # Cloned from the repo in place of patching the bundled BUILD.bazel
         build_file = Label("//third_party:re2/re2.BUILD.bazel"),
         cmake_name = "Re2",

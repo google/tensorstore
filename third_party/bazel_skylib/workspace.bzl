@@ -25,7 +25,7 @@ def repo():
     maybe(
         http_archive,
         name = "bazel_skylib",
-        strip_prefix = "bazel-skylib-1.9.1",
-        urls = mirror_url("https://github.com/bazelbuild/bazel-skylib/archive/1.9.1.tar.gz"),
-        sha256 = "97330694365fc78f48681e908a6d48b2732afb454e1b4ffb62686260a5058ddd",
+        strip_prefix = "bazel-skylib-1.9.2",
+        urls = mirror_url("https://github.com/bazelbuild/bazel-skylib/archive/1.9.2.tar.gz"),
+        sha256 = "db8d42f8d70df13733ffc221230272058b71c504b2203819de470d59657c35df",
     )

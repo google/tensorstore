@@ -25,10 +25,11 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "aws_c_http",
-        sha256 = "4ccbdd33c798b590288330dec9e93abe2ff6cfb198b7a4db036c9d362f2e6506",
-        doc_version = "0.11.0",
-        strip_prefix = "aws-c-http-0.11.0",
-        urls = mirror_url("https://github.com/awslabs/aws-c-http/archive/v0.11.0.tar.gz"),
+        sha256 = "40cd2009ec16712384d7bfd70251ff29d93863499f25cab0dd5507af1e0023c1",
+        doc_version = "1.3.1",
+        strip_prefix = "aws-c-http-1.3.1",
+        urls = mirror_url("https://github.com/awslabs/aws-c-http/archive/v1.3.1.tar.gz"),
+        remove_paths = ["VERSION"],
         build_file = Label("//third_party:aws_c_http/aws_c_http.BUILD.bazel"),
         cmake_name = "aws_c_http",
         cmake_target_mapping = {

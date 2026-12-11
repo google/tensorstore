@@ -27,9 +27,9 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "org_videolan_dav1d",
-        sha256 = "cbe212b02faf8c6eed5b6d55ef8a6e363aaab83f15112e960701a9c3df813686",
-        strip_prefix = "dav1d-1.5.3",
-        urls = mirror_url("https://github.com/videolan/dav1d/archive/1.5.3.tar.gz"),
+        sha256 = "76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9",
+        strip_prefix = "dav1d-1.5.5",
+        urls = mirror_url("https://github.com/videolan/dav1d/archive/1.5.5.tar.gz"),
         build_file = Label("//third_party:org_videolan_dav1d/dav1d.BUILD.bazel"),
         cmake_name = "dav1d",
         bazel_to_cmake = {},

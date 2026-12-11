@@ -27,8 +27,8 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "com_google_storagetestbench",
-        strip_prefix = "storage-testbench-dffecd261771a124766e02f8a3410bdc5ace0401",
-        urls = mirror_url("https://github.com/googleapis/storage-testbench/archive/dffecd261771a124766e02f8a3410bdc5ace0401.tar.gz"),  # main(2026-06-20)
-        sha256 = "a50e7e3f25faef863bdc3d448ed2d1c31c0b29f5177360796c8b9a2aec2b04f1",
+        strip_prefix = "storage-testbench-34353fbbb0764379aa207b24116ebae313a2946d",
+        urls = mirror_url("https://github.com/googleapis/storage-testbench/archive/34353fbbb0764379aa207b24116ebae313a2946d.tar.gz"),  # main(2026-12-09)
+        sha256 = "edf02cd5bf4dc7ebfacc5514e040c9aab24c44ad69524582ef49210ec5069d39",
         build_file = Label("//third_party:com_google_storagetestbench/storagetestbench.BUILD.bazel"),
     )

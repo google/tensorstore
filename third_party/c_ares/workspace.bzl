@@ -27,9 +27,9 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "c-ares",
-        sha256 = "4358939ff800b13b92f37d5fdda003718101faedfbdee792d6b79ddc1a53d890",
-        strip_prefix = "c-ares-1.34.6",
-        urls = mirror_url("https://github.com/c-ares/c-ares/archive/v1.34.6.tar.gz"),
+        sha256 = "453bab9eb8c2bd4343b527dd97dbd77e1fab6608781dda2dbbfde7e480882c97",
+        strip_prefix = "c-ares-1.34.9",
+        urls = mirror_url("https://github.com/c-ares/c-ares/archive/v1.34.9.tar.gz"),
         build_file = Label("//third_party:c_ares/cares.BUILD.bazel"),
         system_build_file = Label("//third_party:c_ares/system.BUILD.bazel"),
         cmake_name = "c-ares",

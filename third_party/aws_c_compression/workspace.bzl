@@ -25,9 +25,10 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "aws_c_compression",
-        sha256 = "f93f5a5d8b3fee3a6d97b14ba279efacd4d4016ef9cc7dc4be7d43519ecfbe93",
-        strip_prefix = "aws-c-compression-0.3.2",
-        urls = mirror_url("https://github.com/awslabs/aws-c-compression/archive/v0.3.2.tar.gz"),
+        sha256 = "d8e934da2086bfec41f97a0cff749d926f66ccb90f2052f1d70841916c1bf4d7",
+        strip_prefix = "aws-c-compression-1.0.0",
+        urls = mirror_url("https://github.com/awslabs/aws-c-compression/archive/v1.0.0.tar.gz"),
+        remove_paths = ["VERSION"],
         build_file = Label("//third_party:aws_c_compression/aws_c_compression.BUILD.bazel"),
         cmake_name = "aws_c_compression",
         cmake_target_mapping = {

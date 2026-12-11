@@ -25,9 +25,9 @@ def repo():
     maybe(
         third_party_http_archive,
         name = "org_blosc_cblosc",
-        strip_prefix = "c-blosc-c8072c21dcce8daf6dd19a0bbae8c53458ad68cc",
-        urls = mirror_url("https://github.com/Blosc/c-blosc/archive/c8072c21dcce8daf6dd19a0bbae8c53458ad68cc.tar.gz"),  # main(2025-08-26)
-        sha256 = "339b6b42a72991314abf9fbadaeff0c34955c1fafa1710fdfcef45d1bc03c030",
+        strip_prefix = "c-blosc-1381ed04cb8fd1f7ebf45709728853ed1352da31",
+        urls = mirror_url("https://github.com/Blosc/c-blosc/archive/1381ed04cb8fd1f7ebf45709728853ed1352da31.tar.gz"),  # main(2026-12-09)
+        sha256 = "6a55f24b6cfa7097bdb0760f9689e4d7c4f102f8ace13cfb8321f7cd4563e5e0",
         build_file = Label("//third_party:org_blosc_cblosc/cblosc.BUILD.bazel"),
         system_build_file = Label("//third_party:org_blosc_cblosc/system.BUILD.bazel"),
         cmake_name = "Blosc",

@@ -3,7 +3,7 @@ diff -Nur a/BUILD.bazel b/BUILD.bazel
 +++ b/BUILD.bazel
 @@ -30,6 +30,20 @@
  )
-
+ 
  config_setting(
 +    name = "mingw-gcc",
 +    flag_values = {
@@ -22,8 +22,8 @@ diff -Nur a/BUILD.bazel b/BUILD.bazel
      name = "perfcounters",
      define_values = {
          "pfm": "1",
-@@ -51,7 +65,7 @@
-         "include/benchmark/export.h",
+@@ -62,7 +76,7 @@
+         "include/benchmark/utils.h",
      ],
      copts = select({
 -        ":windows": MSVC_COPTS,
@@ -31,12 +31,12 @@ diff -Nur a/BUILD.bazel b/BUILD.bazel
          "//conditions:default": COPTS,
      }),
      defines = [
-@@ -65,6 +79,9 @@
+@@ -76,6 +90,9 @@
      linkopts = select({
          ":windows": ["-DEFAULTLIB:shlwapi.lib"],
          "//conditions:default": ["-pthread"],
 +    }) + select({
-+       ":mingw-gcc": ["-lshlwapi"],
++        ":mingw-gcc": ["-lshlwapi"],
 +        "//conditions:default": [],
      }),
      # Only static linking is allowed; no .so will be produced.
