@@ -117,4 +117,5 @@ def pybind11_cc_googletest_test(
         python_version = "PY3",
         tags = tags,
         deps = [driver_module_name] + py_deps,
+        type_checking = False,
     )
