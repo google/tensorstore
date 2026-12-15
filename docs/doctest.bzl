@@ -14,6 +14,8 @@
 
 """Defines doctest_test rule for running Python doctests."""
 
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
 # The _write_wrapper rule generates a shell script that invokes the doctest test
 # driver on a specific doctest input file.
 #
@@ -88,7 +90,7 @@ def doctest_test(name, srcs, **kwargs):
         runfiles_library = runfiles_library,
         srcs = srcs,
     )
-    native.sh_test(
+    sh_test(
         name = name,
         srcs = [sh_name],
         data = [
