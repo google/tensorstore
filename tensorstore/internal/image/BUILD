@@ -359,6 +359,7 @@ tensorstore_cc_test(
     deps = [
         ":image",
         ":webp",
+        "//tensorstore/util:endian",
         "//tensorstore/util:span",
         "//tensorstore/util:status_testutil",
         "@abseil-cpp//absl/status",

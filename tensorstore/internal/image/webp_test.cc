@@ -14,6 +14,7 @@
 
 #include <stdint.h>
 
+#include <string>
 #include <string_view>
 
 #include <gmock/gmock.h>
@@ -26,6 +27,7 @@
 #include "tensorstore/internal/image/image_info.h"
 #include "tensorstore/internal/image/webp_reader.h"
 #include "tensorstore/internal/image/webp_writer.h"
+#include "tensorstore/util/endian.h"
 #include "tensorstore/util/span.h"
 #include "tensorstore/util/status_testutil.h"
 
@@ -38,6 +40,31 @@ using ::tensorstore::internal_image::WebPReader;
 using ::tensorstore::internal_image::WebPReaderOptions;
 using ::tensorstore::internal_image::WebPWriter;
 using ::tensorstore::internal_image::WebPWriterOptions;
+using ::testing::ElementsAreArray;
+
+// https://developers.google.com/speed/webp/docs/riff_container
+MATCHER(HasValidWebPRiffHeader, negation
+                                    ? "does not have a valid WebP RIFF header"
+                                    : "has a valid WebP RIFF header") {
+  if (arg.size() < 12) {
+    *result_listener << "size is " << arg.size() << " (< 12)";
+    return false;
+  }
+  const std::string header(arg.Subcord(0, 12));
+  const std::string_view view(header);
+  if (view.substr(0, 4) != "RIFF" || view.substr(8, 4) != "WEBP") {
+    *result_listener << "does not have a RIFF....WEBP header";
+    return false;
+  }
+  const uint32_t riff_size =
+      tensorstore::little_endian::Load32(view.data() + 4);
+  if (riff_size != arg.size() - 8) {
+    *result_listener << "RIFF size " << riff_size << " != cord size - 8 ("
+                     << (arg.size() - 8) << ")";
+    return false;
+  }
+  return true;
+}
 
 TEST(WebPTest, Decode) {
   // https://shoonia.github.io/1x1/#405060ff
@@ -65,11 +92,6 @@ TEST(WebPTest, Decode) {
 }
 
 TEST(WebPTest, EncodeDecode) {
-  // https://developers.google.com/speed/webp/docs/riff_container
-  static constexpr const char prefix[] = {
-      'R', 'I', 'F', 'F', 0x20, 0x00, 0x00, 0x00, 'W', 'E', 'B', 'P',
-  };
-
   uint8_t pixels[3] = {1, 2, 3};
 
   absl::Cord encoded;
@@ -82,8 +104,7 @@ TEST(WebPTest, EncodeDecode) {
     ASSERT_THAT(encoder.Done(), IsOk());
   }
 
-  EXPECT_THAT(encoded.Flatten(),
-              ::testing::StartsWith(std::string_view(prefix, sizeof(prefix))));
+  EXPECT_THAT(encoded, HasValidWebPRiffHeader());
 
   {
     WebPReader decoder;
@@ -95,6 +116,7 @@ TEST(WebPTest, EncodeDecode) {
 
     uint8_t new_pixels[3] = {};
     ASSERT_THAT(decoder.Decode(new_pixels), IsOk());
+    EXPECT_THAT(new_pixels, ElementsAreArray(pixels));
   }
 }
 
